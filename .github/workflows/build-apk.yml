@@ -1,0 +1,37 @@
+name: Build VELOX Admin APK
+
+on:
+  push:
+    paths:
+      - 'velox_admin.zip'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Ekstrak velox_admin.zip
+        run: |
+          mkdir -p work
+          unzip -o velox_admin.zip -d work
+          chmod +x work/gradlew
+      - uses: gradle/actions/setup-gradle@v3
+      - name: Build Debug APK
+        working-directory: work
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Publish ke Releases (bebas kuota Artifact)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-admin
+          name: VELOX Admin Terbaru
+          make_latest: true
+          files: work/app/build/outputs/apk/debug/*.apk
