@@ -25,9 +25,11 @@ jobs:
           unzip -o velox_admin.zip -d work
           chmod +x work/gradlew
       - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
       - name: Build Debug APK
         working-directory: work
-        run: ./gradlew assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon
       - name: Publish ke Releases (bebas kuota Artifact)
         uses: softprops/action-gh-release@v2
         with:
